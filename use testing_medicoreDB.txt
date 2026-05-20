@@ -1,0 +1,30 @@
+use testing_medicoreDB
+select * from [User]
+select * from Patient
+insert into [User] values ('Admin','Admin','admin@example.com','$2a$12$r4h1eiykgBvqbz0olfAZzOq1IJAn2Qqan3m2IKhVOUBAiQqkhB3ne',9473826374,1)
+
+select * from InsuranceClaims
+drop InsuranceClaims
+
+select * from Insurance
+select * from Bill
+delete from InsuranceClaims
+insert into InsuranceClaims values(5,20000,'2026-10-10',1)
+insert into Bill values(3,30000,'2026-10-10',1,null)
+
+ALTER TABLE Patient DROP CONSTRAINT FK_Patient_InsuranceClaim_InsuranceID;
+
+
+use testing_mediDB
+select * from [User]
+select * from Patient
+select * from Insurance
+select * from InsuranceClaim
+
+
+insert into Insurance values ('101','lic',25000,'2026-03-01','2027-03-01',1)
+insert into [User] values ('Admin','Admin','admin@example.com','$2a$12$r4h1eiykgBvqbz0olfAZzOq1IJAn2Qqan3m2IKhVOUBAiQqkhB3ne',9473826374,1)
+
+
+
+ git commit -m "Created Register patient and getall patients api and added insurance table and made some changes in dbcontext"

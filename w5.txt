@@ -1,0 +1,211 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using OnlineBookstore.Interface;
+using OnlineBookstore.Models;
+
+namespace OnlineBookstore.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class BookController : ControllerBase
+    {
+         //Implement the code here
+    
+    private readonly IBookRepository _bookRepository;
+public BookController (IBookRepository bookRepository)
+{
+_bookRepository = bookRepository;
+}
+[HttpGet("GetAllBooks")]
+public ActionResult<List<Book>> GetAll()
+{
+var books = _bookRepository.GetAllBooks();
+return Ok(books);
+}
+[HttpGet("GetBookById/{id}")]
+public ActionResult<Book> GetById([FromRoute] int id)
+{
+var book=_bookRepository.GetBookById(id);
+if (book == null)
+{
+return NotFound();
+}
+return Ok(book);
+}
+}
+}
+
+
+
+
+
+
+
+using OnlineBookstore.Models;
+
+namespace OnlineBookstore.Interface
+{
+    public interface IBookRepository
+    {
+         //Implement the code here
+         List<Book> GetAllBooks();
+Book GetBookById(int id);
+    }
+}
+
+
+
+
+
+
+namespace OnlineBookstore.Models
+{
+    public class Book
+    {
+         //Implement the code here
+         
+public int Id { get; set; }
+public string Title { get; set; }
+public string Author { get; set; }
+public double Price { get; set; }
+    }
+}
+
+
+
+
+
+
+using OnlineBookstore.Interface;
+using OnlineBookstore.Models;
+
+namespace OnlineBookstore.Repository
+{
+    public class BookRepository : IBookRepository
+    {
+        //Implement the code here
+        public List<Book> GetAllBooks()
+        {
+            return StaticData.IsBooks;
+        }
+        public Book GetBookById(int id)
+        {
+            return StaticData. IsBooks. FirstOrDefault(b => b. Id == id);
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using OnlineBookstore.Interface;
+using OnlineBookstore.Models;
+
+namespace OnlineBookstore.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class BookController : ControllerBase
+    {
+         //Implement the code here
+         private readonly IBookRepository _bookRepository;
+public BookController (IBookRepository bookRepository)
+{
+_bookRepository  = bookRepository;
+}
+[HttpPut("UpdatePrice/{id}")]
+public IActionResult UpdatePrice ([FromRoute] int id, [FromBody] double newPrice)
+{
+var bookToUpdate = _bookRepository.UpdateBookPrice(id, newPrice);
+if (!bookToUpdate)
+{
+return NotFound();
+}
+return Ok(bookToUpdate);
+}
+    }
+}
+
+
+
+
+
+
+using OnlineBookstore.Models;
+
+namespace OnlineBookstore.Interface
+{
+    public interface IBookRepository
+    {
+         //Implement the code here
+         bool UpdateBookPrice(int bookId, double newPrice);
+    }
+}
+
+
+
+
+
+
+namespace OnlineBookstore.Models
+{
+    public class Book
+    {
+         //Implement the code here
+         public int Id { get; set; }
+public string Title { get; set; }
+public string Author { get; set; }
+public double Price { get; set; }
+    }
+}
+
+
+
+using OnlineBookstore.Interface;
+using OnlineBookstore.Models;
+
+namespace OnlineBookstore.Repository
+{
+    public class BookRepository :IBookRepository
+    {
+        //Implement the code here
+        
+public bool UpdateBookPrice(int bookId, double newPrice)
+{
+    Book bookToUpdate = StaticData.IsBooks.Find(b => b.Id == bookId);
+    if (bookToUpdate != null)
+    {
+        bookToUpdate.Price = newPrice;
+        return true;
+    }
+    return false;
+}
+    }
+}
+

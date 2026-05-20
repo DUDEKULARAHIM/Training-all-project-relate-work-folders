@@ -1,0 +1,360 @@
+<div class="space-y-6">
+
+  <header class="flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold" style="color: var(--text-primary);">Medical Records</h1>
+      <p class="mt-1 text-sm" style="color: var(--text-muted);">
+        @if (isPatient) {
+          Your visits, prescriptions and lab results.
+        } @else {
+          Search records by patient or create a new entry.
+        }
+      </p>
+    </div>
+    @if (isDoctor) {
+      <button class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold" (click)="toggleForm()">
+        {{ showForm() ? 'Close' : '+ New EMR' }}
+      </button>
+    }
+  </header>
+
+  @if (error()) {
+    <div class="card p-4 border-l-4" style="border-left-color: var(--danger); color: var(--danger);">{{ error() }}</div>
+  }
+  @if (info()) {
+    <div class="card p-4 border-l-4" style="border-left-color: var(--success); color: var(--success);">{{ info() }}</div>
+  }
+
+  @if (isPatient) {
+
+    <!-- VISITS LIST -->
+    <section class="card p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="section-title">
+          <span class="section-dot" style="background: var(--accent);"></span>
+          My Visits
+          <span class="ml-2 text-sm font-normal" style="color: var(--text-muted);">({{ myEmrs().length }})</span>
+        </h2>
+      </div>
+
+      @if (loading()) {
+        <p class="text-sm text-center py-8" style="color: var(--text-muted);">Loading...</p>
+      } @else if (myEmrs().length === 0) {
+        <p class="text-sm text-center py-8" style="color: var(--text-muted);">No medical records yet.</p>
+      } @else {
+        <ul class="space-y-3">
+          @for (e of myEmrs(); track e.emrId) {
+            <li>
+              <button type="button" class="emr-card" (click)="openEmr(e.emrId)">
+                <div class="emr-card-icon">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                </div>
+                <div class="min-w-0 flex-1 text-left">
+                  <p class="font-semibold truncate" style="color: var(--text-primary);">{{ e.diagnosis }}</p>
+                  <p class="mt-0.5 text-sm flex flex-wrap items-center gap-2" style="color: var(--text-muted);">
+                    <span>Dr. {{ e.doctorName || ('#' + e.doctorID) }}</span>
+                    <span style="color: var(--text-disabled);">&middot;</span>
+                    <span>{{ e.date | date: 'mediumDate' }}</span>
+                    @if (e.prescriptions.length > 0) {
+                      <span class="pill pill-info">{{ e.prescriptions.length }} Rx</span>
+                    }
+                  </p>
+                </div>
+                <svg class="w-4 h-4 shrink-0" style="color: var(--text-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- LAB TESTS LIST -->
+    <section class="card p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="section-title">
+          <span class="section-dot" style="background: var(--info);"></span>
+          Lab Tests &amp; Reports
+          <span class="ml-2 text-sm font-normal" style="color: var(--text-muted);">({{ myLabs().length }})</span>
+        </h2>
+      </div>
+
+      @if (loadingLabs()) {
+        <p class="text-sm text-center py-8" style="color: var(--text-muted);">Loading...</p>
+      } @else if (myLabs().length === 0) {
+        <p class="text-sm text-center py-8" style="color: var(--text-muted);">No lab tests on record.</p>
+      } @else {
+        <ul class="space-y-3">
+          @for (l of myLabs(); track l.labTestID) {
+            <li>
+              <button type="button" class="emr-card" (click)="openLab(l.labTestID)">
+                <div class="emr-card-icon" style="background: var(--info-soft); color: var(--info);">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                  </svg>
+                </div>
+                <div class="min-w-0 flex-1 text-left">
+                  <p class="font-semibold truncate" style="color: var(--text-primary);">{{ l.type }}</p>
+                  <p class="mt-0.5 text-sm flex flex-wrap items-center gap-2" style="color: var(--text-muted);">
+                    <span>{{ l.date | date: 'mediumDate' }}</span>
+                    <span style="color: var(--text-disabled);">&middot;</span>
+                    <span>Dr. {{ l.doctorName || ('#' + l.doctorID) }}</span>
+                    <span [class]="l.status ? 'pill pill-success' : 'pill pill-warning'">
+                      {{ l.status ? 'Completed' : 'Pending' }}
+                    </span>
+                    @if (l.report) {
+                      <span class="pill pill-info">Report</span>
+                    }
+                  </p>
+                </div>
+                <svg class="w-4 h-4 shrink-0" style="color: var(--text-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- DETAIL MODAL -->
+    @if (selectedEmr(); as emr) {
+      <div class="modal-backdrop" (click)="closeDetail()"></div>
+      <div class="modal-wrapper" role="dialog" aria-modal="true">
+        <div class="modal-panel" (click)="$event.stopPropagation()">
+          <button class="modal-close" type="button" (click)="closeDetail()" aria-label="Close">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+
+          <header class="modal-header">
+            <div class="modal-icon">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-2xl font-bold" style="color: var(--text-primary);">EMR #{{ emr.emrId }}</h2>
+              <p class="text-sm mt-1" style="color: var(--text-muted);">
+                Dr. {{ emr.doctorName || ('#' + emr.doctorID) }} &middot; {{ emr.date | date: 'mediumDate' }}
+              </p>
+            </div>
+          </header>
+
+          <div class="modal-body">
+            <div>
+              <p class="detail-label">Diagnosis</p>
+              <p class="detail-value">{{ emr.diagnosis }}</p>
+            </div>
+
+            <div>
+              <p class="detail-label">Treatment Plan</p>
+              <p class="detail-value whitespace-pre-line">{{ emr.treatmentPlan }}</p>
+            </div>
+
+            @if (emr.prescriptions.length > 0) {
+              <div>
+                <p class="detail-label">Prescriptions</p>
+                <div class="space-y-3 mt-2">
+                  @for (p of emr.prescriptions; track p.prescriptionID) {
+                    <div class="rx-card">
+                      <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold" style="color: var(--text-primary);">
+                          Rx #{{ p.prescriptionID }}
+                        </p>
+                        <span class="text-xs" style="color: var(--text-muted);">
+                          {{ p.date | date: 'mediumDate' }}
+                        </span>
+                      </div>
+                      <p class="text-xs mb-2" style="color: var(--text-muted);">
+                        By Dr. {{ p.doctorName || ('#' + p.doctorID) }}
+                      </p>
+                      @if (p.items.length > 0) {
+                        <ul class="rx-items">
+                          @for (i of p.items; track i.prescriptionItemID) {
+                            <li class="rx-item">
+                              <p class="font-medium" style="color: var(--text-primary);">{{ i.medicine }}</p>
+                              <p class="text-xs" style="color: var(--text-muted);">
+                                {{ i.dosage }} &middot; {{ i.frequency }} &middot; {{ i.duration }}
+                              </p>
+                            </li>
+                          }
+                        </ul>
+                      } @else {
+                        <p class="text-xs italic" style="color: var(--text-muted);">No medication items recorded.</p>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            } @else {
+              <p class="text-sm italic" style="color: var(--text-muted);">No prescriptions linked to this visit.</p>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (selectedLab(); as lab) {
+      <div class="modal-backdrop" (click)="closeDetail()"></div>
+      <div class="modal-wrapper" role="dialog" aria-modal="true">
+        <div class="modal-panel" (click)="$event.stopPropagation()">
+          <button class="modal-close" type="button" (click)="closeDetail()" aria-label="Close">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+
+          <header class="modal-header">
+            <div class="modal-icon" style="background: var(--info-soft); color: var(--info);">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-2xl font-bold" style="color: var(--text-primary);">{{ lab.type }}</h2>
+              <p class="text-sm mt-1" style="color: var(--text-muted);">
+                Test #{{ lab.labTestID }} &middot; {{ lab.date | date: 'mediumDate' }}
+              </p>
+            </div>
+          </header>
+
+          <div class="modal-body">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <p class="detail-label">Status</p>
+                <span [class]="lab.status ? 'pill pill-success' : 'pill pill-warning'">
+                  {{ lab.status ? 'Completed' : 'Pending' }}
+                </span>
+              </div>
+              <div>
+                <p class="detail-label">Ordered by</p>
+                <p class="detail-value">Dr. {{ lab.doctorName || ('#' + lab.doctorID) }}</p>
+              </div>
+              @if (lab.technicianName || lab.technicianID) {
+                <div class="col-span-2">
+                  <p class="detail-label">Technician</p>
+                  <p class="detail-value">
+                    {{ lab.technicianName || ('#' + lab.technicianID) }}
+                  </p>
+                </div>
+              }
+            </div>
+
+            <div>
+              <p class="detail-label">Report</p>
+              @if (lab.report) {
+                <div class="rx-card">
+                  <div class="flex items-center justify-between mb-2">
+                    <p class="text-sm font-semibold" style="color: var(--text-primary);">
+                      Report #{{ lab.report.labReportID }}
+                    </p>
+                    <span class="text-xs" style="color: var(--text-muted);">
+                      {{ lab.report.date | date: 'mediumDate' }}
+                    </span>
+                  </div>
+                  <a [href]="lab.report.fileURI" target="_blank" rel="noopener noreferrer"
+                     class="link-accent text-sm font-medium inline-flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M10 14L21 3m0 0v6m0-6h-6M21 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5"/>
+                    </svg>
+                    Open report
+                  </a>
+                </div>
+              } @else {
+                <p class="text-sm italic" style="color: var(--text-muted);">Report not yet available.</p>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+  } @else {
+
+    <!-- Doctor / Admin view (unchanged) -->
+    @if (showForm() && isDoctor) {
+      <section class="card p-5">
+        <h2 class="text-base font-semibold mb-4" style="color: var(--text-primary);">Create EMR</h2>
+        <form (ngSubmit)="submit()" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Patient ID</label>
+            <input type="number" class="input-field"
+                   [ngModel]="form().patientID" name="patientID"
+                   (ngModelChange)="setField('patientID', $event)" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Doctor ID</label>
+            <input type="number" class="input-field"
+                   [ngModel]="form().doctorID" name="doctorID"
+                   (ngModelChange)="setField('doctorID', $event)" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Diagnosis</label>
+            <input type="text" class="input-field"
+                   [ngModel]="form().diagnosis" name="diagnosis"
+                   (ngModelChange)="setField('diagnosis', $event)" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Treatment Plan</label>
+            <textarea rows="3" class="input-field"
+                      [ngModel]="form().treatmentPlan" name="treatmentPlan"
+                      (ngModelChange)="setField('treatmentPlan', $event)"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="btn-primary rounded-xl px-4 py-2.5 text-sm font-semibold"
+                    [disabled]="submitting()">
+              @if (submitting()) { Saving... } @else { Save EMR }
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <section class="card p-5">
+      <div class="flex gap-3">
+        <input type="number" class="input-field"
+               [ngModel]="patientId()"
+               (ngModelChange)="patientId.set($event)"
+               placeholder="Patient ID" />
+        <button class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold whitespace-nowrap"
+                [disabled]="loading()" (click)="fetch()">
+          @if (loading()) { Loading... } @else { Search }
+        </button>
+      </div>
+    </section>
+
+    @if (records().length > 0) {
+      <section class="space-y-3">
+        @for (r of records(); track r.emrId) {
+          <article class="card p-5">
+            <header class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-semibold" style="color: var(--text-primary);">EMR #{{ r.emrId }}</h3>
+              <span class="text-xs" style="color: var(--text-muted);">{{ r.date | date: 'medium' }}</span>
+            </header>
+            <div class="space-y-2 text-sm">
+              <p><span class="text-xs uppercase mr-2" style="color: var(--text-muted);">Diagnosis</span>
+                <span style="color: var(--text-primary);">{{ r.diagnosis }}</span>
+              </p>
+              <p><span class="text-xs uppercase mr-2" style="color: var(--text-muted);">Treatment</span>
+                <span style="color: var(--text-primary);">{{ r.treatmentPlan }}</span>
+              </p>
+              @if (r.prescriptions && r.prescriptions.length > 0) {
+                <p><span class="text-xs uppercase mr-2" style="color: var(--text-muted);">Prescriptions</span>
+                  @for (p of r.prescriptions; track p.prescriptionID) {
+                    <span class="pill pill-info mr-1">#{{ p.prescriptionID }}</span>
+                  }
+                </p>
+              }
+            </div>
+          </article>
+        }
+      </section>
+    }
+
+  }
+</div>

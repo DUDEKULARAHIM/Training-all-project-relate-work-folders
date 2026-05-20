@@ -1,0 +1,113 @@
+<div class="space-y-6">
+
+  <header class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold" style="color: var(--text-primary);">Pharmacy Queue</h1>
+      <p class="text-sm" style="color: var(--text-muted);">Pending prescriptions to dispense.</p>
+    </div>
+    <button class="btn-secondary rounded-xl px-4 py-2 text-sm font-semibold"
+            [disabled]="loading()" (click)="fetch()">
+      @if (loading()) { Loading... } @else { Refresh }
+    </button>
+  </header>
+
+  @if (error()) {
+    <div class="card p-4 border-l-4" style="border-left-color: var(--danger); color: var(--danger);">{{ error() }}</div>
+  }
+  @if (info()) {
+    <div class="card p-4 border-l-4" style="border-left-color: var(--success); color: var(--success);">{{ info() }}</div>
+  }
+  @if (warnings().length > 0) {
+    <div class="card p-4 border-l-4" style="border-left-color: var(--warning); color: var(--warning);">
+      <p class="font-semibold mb-1">Warnings</p>
+      <ul class="list-disc list-inside text-sm">
+        @for (w of warnings(); track w) { <li>{{ w }}</li> }
+      </ul>
+    </div>
+  }
+
+  <section class="card p-5">
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Page</label>
+        <input type="number" min="1" class="input-field"
+               [ngModel]="pageNumber()"
+               (ngModelChange)="pageNumber.set($event)" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Size</label>
+        <input type="number" min="1" class="input-field"
+               [ngModel]="pageSize()"
+               (ngModelChange)="pageSize.set($event)" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Doctor ID filter</label>
+        <input type="number" class="input-field"
+               [ngModel]="doctorId()"
+               (ngModelChange)="doctorId.set($event)"
+               placeholder="optional" />
+      </div>
+      <button class="btn-primary rounded-xl px-4 py-2.5 text-sm font-semibold"
+              [disabled]="loading()" (click)="fetch()">Apply</button>
+    </div>
+  </section>
+
+  @if (queue().length === 0 && !loading()) {
+    <div class="card p-8 text-center text-sm" style="color: var(--text-muted);">Queue is empty.</div>
+  } @else {
+    <section class="space-y-3">
+      @for (p of queue(); track p.prescriptionID) {
+        <article class="card p-5">
+          <header class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-base font-semibold" style="color: var(--text-primary);">
+                Prescription #{{ p.prescriptionID }}
+              </h3>
+              <p class="text-xs" style="color: var(--text-muted);">
+                Dr. {{ p.doctorName }} (#{{ p.doctorID }}) · {{ p.date | date: 'medium' }}
+              </p>
+            </div>
+            <button class="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold"
+                    [disabled]="dispensingId() === p.prescriptionID"
+                    (click)="dispense(p)">
+              @if (dispensingId() === p.prescriptionID) { Dispensing... } @else { Dispense }
+            </button>
+          </header>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="text-left" style="background-color: var(--surface-2);">
+                <tr>
+                  <th class="px-3 py-2 font-semibold" style="color: var(--text-secondary);">Medicine</th>
+                  <th class="px-3 py-2 font-semibold" style="color: var(--text-secondary);">Dosage</th>
+                  <th class="px-3 py-2 font-semibold" style="color: var(--text-secondary);">Frequency</th>
+                  <th class="px-3 py-2 font-semibold" style="color: var(--text-secondary);">Duration</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (m of p.medicines; track $index) {
+                  <tr class="border-t" style="border-color: var(--border);">
+                    <td class="px-3 py-2" style="color: var(--text-primary);">{{ m.medicineName || m.medicine }}</td>
+                    <td class="px-3 py-2" style="color: var(--text-secondary);">{{ m.dosage }}</td>
+                    <td class="px-3 py-2" style="color: var(--text-secondary);">{{ m.frequency }}</td>
+                    <td class="px-3 py-2" style="color: var(--text-secondary);">{{ m.duration }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </article>
+      }
+    </section>
+
+    <div class="flex items-center justify-between text-sm" style="color: var(--text-muted);">
+      <span>Page {{ pageNumber() }} of {{ totalPages }} · {{ totalCount() }} total</span>
+      <div class="flex gap-2">
+        <button class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-semibold"
+                [disabled]="pageNumber() <= 1" (click)="prevPage()">← Prev</button>
+        <button class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-semibold"
+                [disabled]="pageNumber() >= totalPages" (click)="nextPage()">Next →</button>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,32 @@
+:host { display: block; }
+
+.slot-chip {
+  background-color: var(--surface-2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  min-width: 5.25rem;
+  text-align: center;
+  transition: all 150ms ease;
+}
+
+.slot-chip:hover {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.slot-chip.slot-selected {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.slot-chip.slot-selected:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}

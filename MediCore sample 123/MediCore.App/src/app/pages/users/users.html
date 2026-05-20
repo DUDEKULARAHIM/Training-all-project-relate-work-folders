@@ -1,0 +1,167 @@
+<div class="space-y-6">
+  <header class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold" style="color: var(--text-primary);">Staff & Users</h1>
+      <p class="text-sm" style="color: var(--text-muted);">Manage all platform users (Admin only)</p>
+    </div>
+    <button class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold"
+            (click)="toggleAddForm()">
+      {{ showAddForm() ? 'Close' : '+ New User' }}
+    </button>
+  </header>
+
+  @if (error()) {
+    <div class="card p-4 border-l-4" style="border-left-color: var(--danger); color: var(--danger);">{{ error() }}</div>
+  }
+  @if (info()) {
+    <div class="card p-4 border-l-4" style="border-left-color: var(--success); color: var(--success);">{{ info() }}</div>
+  }
+
+  @if (showAddForm()) {
+    <section class="card p-5">
+      <h2 class="text-base font-semibold mb-4" style="color: var(--text-primary);">Create User</h2>
+      <p class="text-xs mb-4" style="color: var(--text-muted);">
+        As an admin you can create any role. A Patient profile (DOB, address, insurance) is created separately on the Patients page.
+      </p>
+      <form (ngSubmit)="addUser()" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Full name</label>
+          <input type="text" class="input-field"
+                 [ngModel]="addForm().name" name="add-name"
+                 (ngModelChange)="setAddField('name', $event)" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Email</label>
+          <input type="email" class="input-field"
+                 [ngModel]="addForm().email" name="add-email"
+                 (ngModelChange)="setAddField('email', $event)" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Password</label>
+          <input type="password" class="input-field"
+                 [ngModel]="addForm().password" name="add-password"
+                 (ngModelChange)="setAddField('password', $event)"
+                 placeholder="Min 8 chars, 1 upper, 1 lower, 1 digit, 1 special" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Phone (optional)</label>
+          <input type="tel" class="input-field"
+                 [ngModel]="addForm().phone" name="add-phone"
+                 (ngModelChange)="setAddField('phone', $event)" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Role</label>
+          <select class="input-field"
+                  [ngModel]="addForm().roleName" name="add-role"
+                  (ngModelChange)="setAddField('roleName', $event)">
+            @for (r of roles; track r) {
+              <option [value]="r">{{ r }}</option>
+            }
+          </select>
+        </div>
+        <div class="flex items-end">
+          <button type="submit"
+                  class="btn-primary w-full rounded-xl px-4 py-2.5 text-sm font-semibold"
+                  [disabled]="adding()">
+            @if (adding()) { Creating... } @else { Create User }
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="card overflow-hidden">
+    @if (loading()) {
+      <div class="p-8 text-center text-sm" style="color: var(--text-muted);">Loading...</div>
+    } @else if (users().length === 0) {
+      <div class="p-8 text-center text-sm" style="color: var(--text-muted);">No users found.</div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-left" style="background-color: var(--surface-2);">
+            <tr>
+              <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">ID</th>
+              <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Name</th>
+              <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Email</th>
+              <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Phone</th>
+              <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Role</th>
+              <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Status</th>
+              <th class="px-4 py-3 font-semibold text-right" style="color: var(--text-secondary);">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of users(); track u.userID) {
+              @if (editingId() === u.userID) {
+                <tr class="border-t" style="border-color: var(--border); background-color: var(--surface-2);">
+                  <td class="px-4 py-3" style="color: var(--text-primary);">{{ u.userID }}</td>
+                  <td class="px-2 py-2">
+                    <input type="text" class="input-field"
+                           [ngModel]="editForm().userName"
+                           (ngModelChange)="setField('userName', $event)" />
+                  </td>
+                  <td class="px-2 py-2">
+                    <input type="email" class="input-field"
+                           [ngModel]="editForm().email"
+                           (ngModelChange)="setField('email', $event)" />
+                  </td>
+                  <td class="px-2 py-2">
+                    <input type="tel" class="input-field"
+                           [ngModel]="editForm().phone"
+                           (ngModelChange)="setField('phone', $event)" />
+                  </td>
+                  <td class="px-2 py-2">
+                    <select class="input-field"
+                            [ngModel]="editForm().roleName"
+                            (ngModelChange)="setField('roleName', $event)">
+                      @for (r of roles; track r) {
+                        <option [value]="r">{{ r }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td class="px-2 py-2">
+                    <select class="input-field"
+                            [ngModel]="editForm().status"
+                            (ngModelChange)="setField('status', $event === 'true' || $event === true)">
+                      <option [ngValue]="true">Active</option>
+                      <option [ngValue]="false">Inactive</option>
+                    </select>
+                  </td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <button class="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold mr-2"
+                            [disabled]="saving()" (click)="save()">
+                      @if (saving()) { ... } @else { Save }
+                    </button>
+                    <button class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-semibold"
+                            (click)="cancelEdit()">Cancel</button>
+                  </td>
+                </tr>
+              } @else {
+                <tr class="border-t" style="border-color: var(--border);">
+                  <td class="px-4 py-3" style="color: var(--text-primary);">{{ u.userID }}</td>
+                  <td class="px-4 py-3 font-semibold" style="color: var(--text-primary);">{{ u.userName }}</td>
+                  <td class="px-4 py-3" style="color: var(--text-secondary);">{{ u.email }}</td>
+                  <td class="px-4 py-3" style="color: var(--text-secondary);">{{ u.phone }}</td>
+                  <td class="px-4 py-3"><span class="pill pill-info">{{ u.roleName }}</span></td>
+                  <td class="px-4 py-3">
+                    @if (u.status) { <span class="pill pill-success">Active</span> }
+                    @else { <span class="pill pill-muted">Inactive</span> }
+                  </td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <button class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-semibold mr-2"
+                            (click)="edit(u)">Edit</button>
+                    <button class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
+                            style="background-color: var(--danger-soft); color: var(--danger);"
+                            [disabled]="deletingId() === u.userID"
+                            (click)="confirmDelete(u)">
+                      @if (deletingId() === u.userID) { ... } @else { Delete }
+                    </button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

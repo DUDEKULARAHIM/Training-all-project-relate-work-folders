@@ -1,0 +1,96 @@
+<div class="space-y-6">
+
+  <header>
+    <h1 class="text-2xl font-semibold" style="color: var(--text-primary);">Prescriptions</h1>
+    <p class="text-sm" style="color: var(--text-muted);">Create a new prescription against an EMR (Doctor only).</p>
+  </header>
+
+  @if (error()) {
+    <div class="card p-4 border-l-4" style="border-left-color: var(--danger); color: var(--danger);">{{ error() }}</div>
+  }
+
+  <section class="card p-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">EMR ID</label>
+        <input type="number" class="input-field"
+               [ngModel]="emrID()"
+               (ngModelChange)="emrID.set($event)"
+               placeholder="e.g. 12" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Doctor ID</label>
+        <input type="number" class="input-field"
+               [ngModel]="doctorID()"
+               (ngModelChange)="doctorID.set($event)" />
+      </div>
+    </div>
+
+    <h3 class="text-sm font-semibold mb-3" style="color: var(--text-primary);">Items</h3>
+
+    <div class="space-y-3">
+      @for (item of items(); track $index) {
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+          <div class="sm:col-span-3">
+            <label class="block text-[10px] font-semibold uppercase tracking-wide mb-1" style="color: var(--text-muted);">Medicine</label>
+            <input type="text" class="input-field"
+                   [ngModel]="item.medicine"
+                   (ngModelChange)="setItem($index, 'medicine', $event)" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[10px] font-semibold uppercase tracking-wide mb-1" style="color: var(--text-muted);">Dosage</label>
+            <input type="text" class="input-field"
+                   [ngModel]="item.dosage"
+                   (ngModelChange)="setItem($index, 'dosage', $event)"
+                   placeholder="e.g. 500mg" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[10px] font-semibold uppercase tracking-wide mb-1" style="color: var(--text-muted);">Frequency</label>
+            <input type="text" class="input-field"
+                   [ngModel]="item.frequency"
+                   (ngModelChange)="setItem($index, 'frequency', $event)"
+                   placeholder="e.g. 2x daily" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-semibold uppercase tracking-wide mb-1" style="color: var(--text-muted);">Duration</label>
+            <input type="text" class="input-field"
+                   [ngModel]="item.duration"
+                   (ngModelChange)="setItem($index, 'duration', $event)"
+                   placeholder="e.g. 5 days" />
+          </div>
+          <div class="sm:col-span-1">
+            <button type="button"
+                    class="w-full rounded-lg px-3 py-2.5 text-xs font-semibold transition"
+                    style="background-color: var(--danger-soft); color: var(--danger);"
+                    [disabled]="items().length === 1"
+                    (click)="removeItem($index)">
+              ✕
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <button type="button" class="btn-secondary rounded-xl px-4 py-2 text-sm font-semibold mt-4"
+            (click)="addItem()">+ Add item</button>
+
+    <div class="mt-5 pt-4 border-t" style="border-color: var(--border);">
+      <button class="btn-primary rounded-xl px-4 py-2.5 text-sm font-semibold"
+              [disabled]="submitting()" (click)="submit()">
+        @if (submitting()) { Saving... } @else { Save Prescription }
+      </button>
+    </div>
+  </section>
+
+  @if (result(); as r) {
+    <section class="card p-5">
+      <h2 class="text-base font-semibold mb-3" style="color: var(--text-primary);">
+        Created Prescription <span class="pill pill-success ml-2">#{{ r.prescriptionID }}</span>
+      </h2>
+      <p class="text-sm" style="color: var(--text-secondary);">
+        Doctor: <strong style="color: var(--text-primary);">{{ r.doctorName }}</strong> ·
+        Items: <strong style="color: var(--text-primary);">{{ r.totalPrescriptionItems }}</strong>
+      </p>
+    </section>
+  }
+</div>

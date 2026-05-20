@@ -1,0 +1,186 @@
+connection string
+data source=LTIN718743\\SQLEXPRESS; database=MediCoreDBProject; integrated security=true; trust server certificate=true
+
+
+
+controller code
+// using Microsoft.AspNetCore.Http;
+// using Microsoft.AspNetCore.Mvc;
+// using MediCore.Api.DTOs.UserDtos;
+// using MediCore.Api.Services.UserServices;
+// using MediCore.Api.Services;
+// using System.Net;
+// using MediCore.Domain.Enum;
+
+// namespace MediCore.Api.Controllers
+// {
+//     [Route("api/v1/[controller]")]
+//     [ApiController]
+//     public class UserController : ControllerBase
+//     {
+//         private readonly IUserService _userService;
+
+//         // Injects IUserService via constructor injection so the controller
+//         // can delegate all user-related business logic to the service layer,
+//         // keeping the controller thin and testable.
+//         public UserController(IUserService userService)
+//         {
+//             _userService = userService;
+//         }
+
+//         // Handles patient self-registration requests (POST api/v1/users/register/patient).
+//         // Separated from staff registration because patients and staff may have
+//         // different validation rules, roles, and onboarding workflows in the service layer.
+//         // Returns 200 on success, 400 for invalid input, 409 if the user already exists.
+//         [HttpPost("register/patient")]
+//         public async Task<IActionResult> RegisterPatient(UserRegisterDto dto)
+//         {
+//             try
+//             {
+//                 await _userService.RegisterPatientAsync(dto);
+//                 return Ok(new { message = "Patient registered successfully." });
+//             }
+//             catch (ArgumentException ex)
+//             {
+//                 // Catches validation failures (e.g. missing required fields, invalid email format)
+//                 // thrown by the service and returns a 400 Bad Request with the error detail.
+//                 return BadRequest(new { error = ex.Message });
+//             }
+//             catch (InvalidOperationException ex)
+//             {
+//                 // Catches duplicate-user scenarios (e.g. email already registered)
+//                 // thrown by the service and returns a 409 Conflict to signal the client
+//                 // that the resource already exists rather than a generic error.
+//                 return Conflict(new { error = ex.Message });
+//             }
+//         }
+
+//         // Handles staff registration requests (POST api/v1/users/register/staff).
+//         // Uses a dedicated endpoint so staff-specific logic (role assignment, permissions,
+//         // department linking) can evolve independently from patient registration
+//         // without breaking the patient flow.
+//         // Returns 200 on success, 400 for invalid input, 409 if the user already exists.
+        
+//         [HttpPost("register/staff")]
+//         public async Task<IActionResult> RegisterStaff(UserRegisterDto dto)
+//         {
+//             try
+//             {
+//                 await _userService.RegisterStaffAsync(dto);
+//                 return Ok(new { message = "Staff registered successfully." });
+//             }
+//             catch (ArgumentException ex)
+//             {
+//                 // Catches validation failures specific to staff input
+//                 // and returns a descriptive 400 Bad Request to guide the caller.
+//                 return BadRequest(new { error = ex.Message });
+//             }
+//             catch (InvalidOperationException ex)
+//             {
+//                 // Catches duplicate staff registration attempts
+//                 // and returns a 409 Conflict so the client knows to handle
+//                 // the existing record rather than retrying the same request.
+//                 return Conflict(new { error = ex.Message });
+//             }
+//         }
+ 
+//     }
+// }
+
+
+
+userservice
+
+// using MediCore.Api.DTOs.UserDtos;
+// using MediCore.Api.Repositories.UserRepo;
+// using MediCore.Api.Utilities;
+// using MediCore.Api.Utilities.Helpers;
+// using MediCore.Domain.Entities;
+// using MediCore.Domain.Enum;
+// using Microsoft.AspNetCore.Identity;
+
+// namespace MediCore.Api.Services.UserServices
+// {
+//     public class UserService : IUserService
+//     {
+//         private readonly IUserRepository _userRepository;
+//         private readonly PasswordHasher<User> _passwordHasher;
+
+//         // Resolves IUserRepository via DI and instantiates PasswordHasher<User> directly
+//         // because PasswordHasher has no dependencies of its own and is not expected
+//         // to be swapped out or mocked — keeping it out of the DI container avoids
+//         // unnecessary registration overhead.
+//         public UserService(IUserRepository userRepository)
+//         {
+//             _userRepository = userRepository;
+//             _passwordHasher = new PasswordHasher<User>();
+//         }
+
+//         // Entry point for patient self-registration (called from the patient endpoint).
+//         // Guards against the wrong role being submitted — if a non-Patient role slips
+//         // through the patient endpoint, it is rejected here before any DB work happens,
+//         // ensuring role assignment is always intentional and endpoint-driven.
+//         public async Task RegisterPatientAsync(UserRegisterDto dto)
+//         {
+//             if (dto.RoleName != RoleOption.Patient)
+//                 throw new ArgumentException(ErrorMessages.RolePatientOnly);
+
+//             await RegisterUserAsync(dto);
+//         }
+
+//         // Entry point for staff registration (called from the staff endpoint).
+//         // Explicitly blocks the Patient role here so staff accounts can never be
+//         // accidentally downgraded to a patient role via the staff endpoint,
+//         // while still allowing any valid staff role (Doctor, Nurse, Admin, etc.)
+//         // to be registered without hardcoding each one.
+//         public async Task RegisterStaffAsync(UserRegisterDto dto)
+//         {
+//             if (dto.RoleName == RoleOption.Patient)
+//                 throw new ArgumentException(ErrorMessages.RolePatientEndpoint);
+
+//             await RegisterUserAsync(dto);
+//         }
+
+//         // Core registration logic shared by both patient and staff flows.
+//         // Kept private so it can only be reached through the role-guarded public methods above,
+//         // preventing any caller from bypassing role validation.
+//         //
+//         // Order of operations matters here:
+//         // 1. Validate format of password, email, and phone before hitting the DB,
+//         //    so we fail fast on bad input without an unnecessary round-trip.
+//         // 2. Check for duplicate email to avoid a unique-constraint DB exception,
+//         //    returning a meaningful error instead of a raw database error.
+//         // 3. Build the User entity and hash the password after all validations pass,
+//         //    so we never store a user with an invalid or duplicate email.
+//         private async Task RegisterUserAsync(UserRegisterDto dto)
+//         {
+//             PasswordHelper.Validate(dto.Password);
+//             EmailHelper.Validate(dto.Email);
+//             PhoneHelper.Validate(dto.Phone);
+
+//             // Checks the DB for an existing account with the same email.
+//             // Throwing InvalidOperationException (vs ArgumentException) signals that
+//             // the input itself is valid but the operation cannot proceed due to a
+//             // business rule conflict — mapped to 409 Conflict in the controller.
+//             var exists = await _userRepository.GetUserByEmailAsync(dto.Email);
+//             if (exists != null)
+//                 throw new InvalidOperationException(ErrorMessages.EmailAlreadyExists);
+
+//             var user = new User
+//             {
+//                 Name     = dto.Name,
+//                 Email    = dto.Email,
+//                 RoleName = dto.RoleName,
+//                 Phone    = dto.Phone,
+//                 Status   = true
+//             };
+
+//             // BCrypt.HashPassword internally generates a random salt and embeds it
+//             // in the resulting hash string, so no separate salt storage is needed.
+//             // work factor 12 is a reasonable default — increase it as hardware improves.
+//             // The plain-text password from the DTO is never persisted.
+//              user.Password = BCrypt.Net.BCrypt.HashPassword(dto.Password, workFactor: 12);
+//             await _userRepository.RegisterUserAsync(user);
+//         }
+//     }
+// }

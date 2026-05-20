@@ -1,0 +1,114 @@
+<div class="space-y-6">
+  <header class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold" style="color: var(--text-primary);">Patients</h1>
+      <p class="text-sm" style="color: var(--text-muted);">Registered patient profiles</p>
+    </div>
+    <button class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold"
+            (click)="toggleForm()">
+      {{ showForm() ? 'Close' : '+ New Patient' }}
+    </button>
+  </header>
+
+  @if (error()) {
+    <div class="card p-4 border-l-4" style="border-left-color: var(--danger); color: var(--danger);">{{ error() }}</div>
+  }
+  @if (info()) {
+    <div class="card p-4 border-l-4" style="border-left-color: var(--success); color: var(--success);">{{ info() }}</div>
+  }
+
+  @if (showForm()) {
+    <section class="card p-5">
+      <h2 class="text-base font-semibold mb-4" style="color: var(--text-primary);">Register Patient Profile</h2>
+      <p class="text-xs mb-4" style="color: var(--text-muted);">User must already exist; pass their UserID.</p>
+
+      <form (ngSubmit)="submit()" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">User ID</label>
+          <input type="number" class="input-field"
+                 [ngModel]="form().userID" name="userID"
+                 (ngModelChange)="setField('userID', $event)" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Name</label>
+          <input type="text" class="input-field"
+                 [ngModel]="form().name" name="name"
+                 (ngModelChange)="setField('name', $event)" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Date of Birth</label>
+          <input type="date" class="input-field"
+                 [ngModel]="form().dob" name="dob"
+                 (ngModelChange)="setField('dob', $event)" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Gender</label>
+          <select class="input-field"
+                  [ngModel]="form().gender" name="gender"
+                  (ngModelChange)="setField('gender', $event)">
+            @for (g of genders; track g) {
+              <option [value]="g">{{ g }}</option>
+            }
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Address</label>
+          <input type="text" class="input-field"
+                 [ngModel]="form().address" name="address"
+                 (ngModelChange)="setField('address', $event)" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Insurance ID (optional)</label>
+          <input type="number" class="input-field"
+                 [ngModel]="form().insuranceID" name="insuranceID"
+                 (ngModelChange)="setField('insuranceID', $event)" />
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="btn-primary w-full rounded-xl px-4 py-2.5 text-sm font-semibold"
+                  [disabled]="submitting()">
+            @if (submitting()) { Registering... } @else { Register }
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="card overflow-hidden">
+    @if (loading()) {
+      <div class="p-8 text-center text-sm" style="color: var(--text-muted);">Loading...</div>
+    } @else if (patients().length === 0) {
+      <div class="p-8 text-center text-sm" style="color: var(--text-muted);">No patients found.</div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-left" style="background-color: var(--surface-2);">
+            <tr>
+              <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">ID</th>
+              <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Name</th>
+              <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Email</th>
+              <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Phone</th>
+              <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">DOB</th>
+              <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Gender</th>
+              <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Insurance</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of patients(); track p.patientID) {
+              <tr class="border-t" style="border-color: var(--border);">
+                <td class="px-4 py-3" style="color: var(--text-primary);">{{ p.patientID }}</td>
+                <td class="px-4 py-3 font-semibold" style="color: var(--text-primary);">{{ p.name }}</td>
+                <td class="px-4 py-3" style="color: var(--text-secondary);">{{ p.email }}</td>
+                <td class="px-4 py-3" style="color: var(--text-secondary);">{{ p.phone }}</td>
+                <td class="px-4 py-3" style="color: var(--text-secondary);">{{ p.dob }}</td>
+                <td class="px-4 py-3" style="color: var(--text-secondary);">{{ p.gender }}</td>
+                <td class="px-4 py-3" style="color: var(--text-secondary);">
+                  @if (p.insuranceID) { #{{ p.insuranceID }} (₹{{ p.insuranceAmount }}) } @else { — }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

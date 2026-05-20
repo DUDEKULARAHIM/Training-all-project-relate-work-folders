@@ -1,0 +1,110 @@
+<div class="min-h-screen flex items-center justify-center p-4" style="background-color: var(--bg-page);">
+  <div class="card w-full max-w-md p-8">
+
+    <div class="flex flex-col items-center mb-6">
+      <svg viewBox="88 88 220 148" xmlns="http://www.w3.org/2000/svg" class="h-12 w-auto mb-3" aria-label="MediCore">
+        <g transform="translate(160, 160)">
+          <polygon points="0,-50 43,-25 43,25 0,50 -43,25 -43,-25" fill="currentColor" opacity="0.12" class="text-brand-600 dark:text-brand-400"/>
+          <polygon points="0,-50 43,-25 43,25 0,50 -43,25 -43,-25" fill="none" stroke="currentColor" stroke-width="2" class="text-brand-600 dark:text-brand-400"/>
+          <rect x="-5" y="-18" width="10" height="36" rx="2" fill="currentColor" class="text-brand-600 dark:text-brand-400"/>
+          <rect x="-18" y="-5" width="36" height="10" rx="2" fill="currentColor" class="text-brand-600 dark:text-brand-400"/>
+        </g>
+      </svg>
+      <h1 class="text-2xl font-semibold" style="color: var(--text-primary);">Create your account</h1>
+      <p class="text-sm" style="color: var(--text-muted);">Join MediCore</p>
+    </div>
+
+    @if (error()) {
+      <div class="mb-4 p-3 rounded-lg text-sm border-l-4"
+           style="border-left-color: var(--danger); background-color: var(--danger-soft); color: var(--danger);">
+        {{ error() }}
+      </div>
+    }
+    @if (success()) {
+      <div class="mb-4 p-3 rounded-lg text-sm border-l-4"
+           style="border-left-color: var(--success); background-color: var(--success-soft); color: var(--success);">
+        {{ success() }}
+      </div>
+    }
+
+    <form (ngSubmit)="submit()" #f="ngForm" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5"
+               style="color: var(--text-secondary);" for="name">Full name</label>
+        <input id="name"
+               type="text"
+               name="name"
+               class="input-field"
+               autocomplete="name"
+               required
+               [ngModel]="name()"
+               (ngModelChange)="name.set($event)"
+               placeholder="Jane Doe" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5"
+               style="color: var(--text-secondary);" for="email">Email</label>
+        <input id="email"
+               type="email"
+               name="email"
+               class="input-field"
+               autocomplete="email"
+               required
+               [ngModel]="email()"
+               (ngModelChange)="email.set($event)"
+               placeholder="you@example.com" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5"
+               style="color: var(--text-secondary);" for="password">Password</label>
+        <div class="relative">
+          <input id="password"
+                 [type]="showPassword() ? 'text' : 'password'"
+                 name="password"
+                 class="input-field pr-12"
+                 autocomplete="new-password"
+                 required
+                 [ngModel]="password()"
+                 (ngModelChange)="password.set($event)"
+                 placeholder="Min 8 chars, 1 upper, 1 number, 1 special" />
+          <button type="button"
+                  (click)="toggleShow()"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold"
+                  style="color: var(--accent);">
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5"
+               style="color: var(--text-secondary);" for="phone">Phone (optional)</label>
+        <input id="phone"
+               type="tel"
+               name="phone"
+               class="input-field"
+               autocomplete="tel"
+               [ngModel]="phone()"
+               (ngModelChange)="phone.set($event)"
+               placeholder="10 digits" />
+      </div>
+
+      <p class="text-xs" style="color: var(--text-muted);">
+        Public sign-up creates a <strong>Patient</strong> account. Staff accounts are created by an admin.
+      </p>
+
+      <button type="submit"
+              class="btn-primary w-full rounded-xl px-4 py-2.5 text-sm font-semibold"
+              [disabled]="loading() || f.invalid">
+        @if (loading()) { Creating account... } @else { Create account }
+      </button>
+    </form>
+
+    <p class="mt-6 text-center text-sm" style="color: var(--text-muted);">
+      Already have an account?
+      <a routerLink="/login" class="font-semibold" style="color: var(--accent);">Sign in</a>
+    </p>
+  </div>
+</div>

@@ -1,0 +1,102 @@
+<div class="space-y-6">
+
+  <header>
+    <h1 class="text-2xl font-semibold" style="color: var(--text-primary);">Laboratory</h1>
+    <p class="text-sm" style="color: var(--text-muted);">
+      @if (isDoctor) { Order a new lab test. }
+      @else if (isTechnician) { Lab test status queue. }
+      @else { You need Doctor or Lab Technician role to use this page. }
+    </p>
+  </header>
+
+  @if (error()) {
+    <div class="card p-4 border-l-4" style="border-left-color: var(--danger); color: var(--danger);">{{ error() }}</div>
+  }
+  @if (info()) {
+    <div class="card p-4 border-l-4" style="border-left-color: var(--success); color: var(--success);">{{ info() }}</div>
+  }
+
+  @if (isDoctor) {
+    <section class="card p-5">
+      <h2 class="text-base font-semibold mb-4" style="color: var(--text-primary);">Order Lab Test</h2>
+      <form (ngSubmit)="submit()" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Patient ID</label>
+          <input type="number" class="input-field"
+                 [ngModel]="form().patientID" name="patientID"
+                 (ngModelChange)="setField('patientID', $event)" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Technician ID</label>
+          <input type="number" class="input-field"
+                 [ngModel]="form().technicianID" name="technicianID"
+                 (ngModelChange)="setField('technicianID', $event)" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Test Type</label>
+          <input type="text" class="input-field"
+                 [ngModel]="form().type" name="type"
+                 (ngModelChange)="setField('type', $event)"
+                 placeholder="e.g. CBC, Lipid Panel" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color: var(--text-secondary);">Date</label>
+          <input type="date" class="input-field"
+                 [ngModel]="form().date" name="date"
+                 (ngModelChange)="setField('date', $event)" />
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="btn-primary rounded-xl px-4 py-2.5 text-sm font-semibold"
+                  [disabled]="submitting()">
+            @if (submitting()) { Saving... } @else { Order Test }
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (isTechnician) {
+    <section class="card overflow-hidden">
+      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border);">
+        <h2 class="text-base font-semibold" style="color: var(--text-primary);">Test Queue</h2>
+        <button class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-semibold"
+                [disabled]="loading()" (click)="fetchStatus()">
+          @if (loading()) { Loading... } @else { Refresh }
+        </button>
+      </div>
+      @if (statusList().length === 0 && !loading()) {
+        <div class="p-8 text-center text-sm" style="color: var(--text-muted);">No tests in the queue.</div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="text-left" style="background-color: var(--surface-2);">
+              <tr>
+                <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">ID</th>
+                <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Patient</th>
+                <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Doctor</th>
+                <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Type</th>
+                <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Date</th>
+                <th class="px-4 py-3 font-semibold" style="color: var(--text-secondary);">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of statusList(); track t.labTestID) {
+                <tr class="border-t" style="border-color: var(--border);">
+                  <td class="px-4 py-3" style="color: var(--text-primary);">{{ t.labTestID }}</td>
+                  <td class="px-4 py-3" style="color: var(--text-secondary);">#{{ t.patientID }}</td>
+                  <td class="px-4 py-3" style="color: var(--text-secondary);">#{{ t.doctorID }}</td>
+                  <td class="px-4 py-3" style="color: var(--text-primary);">{{ t.type }}</td>
+                  <td class="px-4 py-3" style="color: var(--text-secondary);">{{ t.date | date: 'medium' }}</td>
+                  <td class="px-4 py-3">
+                    @if (t.status) { <span class="pill pill-success">Completed</span> }
+                    @else { <span class="pill pill-warning">Pending</span> }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</div>

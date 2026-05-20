@@ -1,0 +1,36 @@
+data source=LTIN718743\\SQLEXPRESS; database=MediCoreDB3; integrated security=true; trust server certificate=true
+
+for the main project appsetting connection string medicore
+
+
+
+(use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   MediCore.Api/Controllers/UserController.cs
+        modified:   MediCore.Api/MediCore.Api.csproj
+        modified:   MediCore.Api/Program.cs
+        modified:   MediCore.Api/Repositories/UserRepo/IUserRepository.cs
+        modified:   MediCore.Api/Repositories/UserRepo/UserRepository.cs
+        modified:   MediCore.Api/Services/AuthServices/AuthService.cs
+        modified:   MediCore.Api/Services/UserServices/IUserService.cs
+        modified:   MediCore.Api/Services/UserServices/UserService.cs
+        modified:   MediCore.Api/Utilities/ErrorMessages.cs
+        modified:   MediCore.Api/appsettings.json
+        modified:   MediCore.Domain/Data/MediCoreDbContext.cs
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        MediCore.Api/DTOs/UserDtos/UserRegisterDto.cs
+        MediCore.Api/Utilities/Helpers/
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+GitHub pull request decription
+------------------------------------------------
+implemented DTO for the user request.
+Implemented the Repos for storing and data in database and made request for email if user exist or not.
+Implemented the controller with 2 routes api/v1/user/register/patient and api/v1/user/register/staff.
+in first route patient can register and in second route admin will register the doctor, lab technician, finance, nurse... .
+Implemented the services for patient and staff from dto data to repos for stroing data in database in User table.
+handle all types of error and return in helpers folder.
+modified databse role cloumn convert from int to string of the role in User table.
